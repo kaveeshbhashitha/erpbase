@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sales')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show"><span th:text="${successMessage}"></span><button class="btn-close" data-bs-dismiss="alert"></button></div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Sales History</h1>
+        <a th:href="@{/pos}" class="btn btn-success">New Sale</a>
+    </div>
+    <div class="card card-metric table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+            <tr><th>Order #</th><th>Date</th><th>Customer</th><th>Payment</th><th>Status</th><th class="text-end">Total</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="sale : ${sales}">
+                <td><a th:href="@{/sales/{id}/receipt(id=${sale.id})}" th:text="${sale.orderNumber}"></a></td>
+                <td th:text="${#temporals.format(sale.saleDate, 'dd MMM yyyy HH:mm')}"></td>
+                <td th:text="${sale.customer != null ? sale.customer.name : 'Walk-in'}"></td>
+                <td th:text="${sale.paymentMethod}"></td>
+                <td><span class="badge" th:classappend="${sale.status.name() == 'COMPLETED'} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${sale.status}"></span></td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(sale.totalAmount, 1, 2)}"></td>
+                <td class="text-end text-nowrap">
+                    <a th:href="@{/sales/{id}/receipt(id=${sale.id})}" class="btn btn-sm btn-outline-primary">Receipt</a>
+                    <form th:if="${sale.status.name() == 'COMPLETED'}" th:action="@{/sales/{id}/cancel(id=${sale.id})}" method="post" class="d-inline" onsubmit="return confirm('Cancel sale and restore stock?');">
+                        <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(sales)}"><td colspan="7" class="text-center text-muted py-4">No sales yet.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

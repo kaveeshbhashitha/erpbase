@@ -18,8 +18,12 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({InsufficientStockException.class, BusinessException.class})
-    public String handlePosErrors(RuntimeException ex, RedirectAttributes redirectAttributes) {
+    public String handleBusinessErrors(RuntimeException ex, RedirectAttributes redirectAttributes,
+                                       jakarta.servlet.http.HttpServletRequest request) {
         redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        if (request.getRequestURI().startsWith("/admin")) {
+            return "redirect:/admin/users/new";
+        }
         return "redirect:/pos";
     }
 }

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Access Denied')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1 text-center">
+    <i class="bi bi-shield-lock text-warning display-4"></i>
+    <h1 class="h3 mt-3">Access Denied</h1>
+    <p class="text-muted">You do not have permission to view this page.</p>
+    <div class="d-flex gap-2 justify-content-center mt-4">
+        <a th:href="@{/}" class="btn btn-primary" sec:authorize="hasAnyRole('ERP_OWNER','GENERAL_USER','ADMIN')">Dashboard</a>
+        <a th:href="@{/pos}" class="btn btn-success" sec:authorize="hasAnyRole('POS_USER','GENERAL_USER','ADMIN')">POS</a>
+        <a th:href="@{/login}" class="btn btn-outline-secondary">Sign in</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

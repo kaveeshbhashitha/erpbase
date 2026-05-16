@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,20 +11,40 @@
 
 <nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container-fluid px-3 px-lg-4">
-        <a class="navbar-brand fw-semibold" th:href="@{/}"><i class="bi bi-box-seam me-1"></i> ERP Base</a>
+        <a class="navbar-brand fw-semibold" th:href="@{/}" sec:authorize="hasAnyRole('ERP_OWNER','GENERAL_USER','ADMIN')"><i class="bi bi-box-seam me-1"></i> ERP Base</a>
+        <a class="navbar-brand fw-semibold" th:href="@{/pos}" sec:authorize="hasRole('POS_USER') and !hasAnyRole('ADMIN','GENERAL_USER','ERP_OWNER')"><i class="bi bi-box-seam me-1"></i> ERP Base</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navMain">
             <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" th:href="@{/}" th:classappend="${activePage == 'dashboard'} ? 'active'">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/pos}" th:classappend="${activePage == 'pos'} ? 'active'"><i class="bi bi-cart3 me-1"></i>POS</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/sales}" th:classappend="${activePage == 'sales'} ? 'active'">Sales</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/products}" th:classappend="${activePage == 'products'} ? 'active'">Products</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/categories}" th:classappend="${activePage == 'categories'} ? 'active'">Categories</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/customers}" th:classappend="${activePage == 'customers'} ? 'active'">Customers</a></li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ERP_OWNER','GENERAL_USER','ADMIN')">
+                    <a class="nav-link" th:href="@{/}" th:classappend="${activePage == 'dashboard'} ? 'active'">Dashboard</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('POS_USER','GENERAL_USER','ADMIN')">
+                    <a class="nav-link" th:href="@{/pos}" th:classappend="${activePage == 'pos'} ? 'active'"><i class="bi bi-cart3 me-1"></i>POS</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ERP_OWNER','GENERAL_USER','ADMIN')">
+                    <a class="nav-link" th:href="@{/sales}" th:classappend="${activePage == 'sales'} ? 'active'">Sales</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ERP_OWNER','GENERAL_USER','ADMIN')">
+                    <a class="nav-link" th:href="@{/products}" th:classappend="${activePage == 'products'} ? 'active'">Products</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ERP_OWNER','GENERAL_USER','ADMIN')">
+                    <a class="nav-link" th:href="@{/categories}" th:classappend="${activePage == 'categories'} ? 'active'">Categories</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ERP_OWNER','GENERAL_USER','ADMIN')">
+                    <a class="nav-link" th:href="@{/customers}" th:classappend="${activePage == 'customers'} ? 'active'">Customers</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/admin/users}" th:classappend="${activePage == 'admin-users'} ? 'active'"><i class="bi bi-people me-1"></i>Users</a>
+                </li>
             </ul>
-            <a th:href="@{/pos}" class="btn btn-success btn-sm"><i class="bi bi-plus-lg"></i> New Sale</a>
+            <div class="d-flex align-items-center gap-2">
+                <a th:href="@{/pos}" class="btn btn-success btn-sm" sec:authorize="hasAnyRole('POS_USER','GENERAL_USER','ADMIN')"><i class="bi bi-plus-lg"></i> New Sale</a>
+                <span class="text-light small d-none d-md-inline" sec:authentication="name"></span>
+                <button type="button" class="btn btn-outline-light btn-sm" id="btnLogout">Sign out</button>
+            </div>
         </div>
     </div>
 </nav>
@@ -35,4 +55,12 @@
     </div>
 </footer>
 
-<script th:fragment="scripts" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('btnLogout')?.addEventListener('click', async function () {
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+            window.location.href = '/login';
+        });
+    </script>
+</th:block>
